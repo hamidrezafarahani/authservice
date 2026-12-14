@@ -4,9 +4,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ir.hamidrezafarahani.authservice.dto.request.LoginRequest;
 import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
 import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
+import ir.hamidrezafarahani.authservice.dto.response.LoginResponse;
 import ir.hamidrezafarahani.authservice.exception.EmailAlreadyExistsException;
+import ir.hamidrezafarahani.authservice.exception.InvalidCredentialsException;
 import ir.hamidrezafarahani.authservice.exception.UsernameAlreadyExistsException;
 import ir.hamidrezafarahani.authservice.model.User;
 import ir.hamidrezafarahani.authservice.repository.UserRepository;
@@ -48,4 +51,31 @@ public class AuthServiceImpl implements AuthService {
                 savedUser.getEmail(),
                 "Registration successful");
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (!user.isEnabled()) {
+            throw new InvalidCredentialsException();
+        }
+
+        boolean passwordMatches = passwordEncoder.matches(
+                request.password(),
+                user.getPassword());
+
+        if (!passwordMatches) {
+            throw new InvalidCredentialsException();
+        }
+
+        return new LoginResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                "Login successful");
+    }
+
 }

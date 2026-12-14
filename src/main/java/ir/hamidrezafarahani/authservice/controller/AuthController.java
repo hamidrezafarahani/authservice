@@ -3,8 +3,10 @@ package ir.hamidrezafarahani.authservice.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ir.hamidrezafarahani.authservice.dto.request.LoginRequest;
 import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
 import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
+import ir.hamidrezafarahani.authservice.dto.response.LoginResponse;
 import ir.hamidrezafarahani.authservice.service.AuthService;
 import jakarta.validation.Valid;
 
@@ -31,6 +33,14 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+
+        LoginResponse response = authService.login(request);
+
+        return ResponseEntity.ok(response);
     }
 
 }
