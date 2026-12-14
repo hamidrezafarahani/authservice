@@ -5,12 +5,17 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ir.hamidrezafarahani.authservice.dto.request.LoginRequest;
 import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
+import ir.hamidrezafarahani.authservice.dto.response.AuthLoginResult;
 import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
 import ir.hamidrezafarahani.authservice.dto.response.LoginResponse;
 import ir.hamidrezafarahani.authservice.service.AuthService;
 import jakarta.validation.Valid;
 
+import java.time.Duration;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,9 +43,20 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
 
-        LoginResponse response = authService.login(request);
+        AuthLoginResult loginResult = authService.login(request);
 
-        return ResponseEntity.ok(response);
+        ResponseCookie cookie = ResponseCookie
+                .from("refresh_token", loginResult.refreshToken())
+                .httpOnly(true)
+                .secure(false) // Local HTTP only; use true in production
+                .sameSite("Strict")
+                .path("/api/v1/auth")
+                .maxAge(Duration.ofDays(7))
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(loginResult.response());
     }
 
 }

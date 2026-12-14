@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ir.hamidrezafarahani.authservice.dto.request.LoginRequest;
 import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
+import ir.hamidrezafarahani.authservice.dto.response.AuthLoginResult;
 import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
 import ir.hamidrezafarahani.authservice.dto.response.LoginResponse;
 import ir.hamidrezafarahani.authservice.exception.EmailAlreadyExistsException;
@@ -21,15 +22,18 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenManager refreshTokenManager;
 
     public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            RefreshTokenManager refreshTokenManager) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenManager = refreshTokenManager;
     }
 
     @Override
@@ -60,8 +64,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public LoginResponse login(LoginRequest request) {
+    @Transactional
+    public AuthLoginResult login(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(InvalidCredentialsException::new);
@@ -80,8 +84,9 @@ public class AuthServiceImpl implements AuthService {
 
         String accessToken = jwtService.generateAccessToken(user);
         long expiresIn = jwtService.getAccessTokenExpiration();
+        String refreshToken = refreshTokenManager.create(user);
 
-        return new LoginResponse(
+        LoginResponse response = new LoginResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
@@ -89,6 +94,8 @@ public class AuthServiceImpl implements AuthService {
                 "Bearer",
                 expiresIn,
                 "Login successful");
+
+        return new AuthLoginResult(response, refreshToken);
     }
 
 }
