@@ -13,4 +13,6 @@ public interface AuthService {
 
     AuthLoginResult refresh(String refreshToken);
 
+    void logout(String refreshToken);
+
 }

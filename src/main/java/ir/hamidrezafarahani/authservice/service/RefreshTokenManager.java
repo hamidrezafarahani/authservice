@@ -99,8 +99,29 @@ public class RefreshTokenManager {
                 newRawToken);
     }
 
-    private void revokeFamily(UUID familyId, Instant now) {
+    @Transactional
+    public void revoke(String rawToken) {
 
+        if (rawToken == null || rawToken.isBlank()) {
+            return;
+        }
+
+        String tokenHash = tokenService.hashToken(rawToken);
+
+        RefreshToken token = repository
+                .findByTokenHashForUpdate(tokenHash)
+                .orElse(null);
+
+        if (token == null || token.getRevokedAt() != null) {
+            return;
+        }
+
+        token.setRevokedAt(Instant.now());
+
+        repository.save(token);
+    }
+
+    private void revokeFamily(UUID familyId, Instant now) {
         for (RefreshToken token : repository.findAllByFamilyId(familyId)) {
             if (token.getRevokedAt() == null) {
                 token.setRevokedAt(now);
