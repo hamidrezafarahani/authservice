@@ -6,6 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
 import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
+import ir.hamidrezafarahani.authservice.exception.EmailAlreadyExistsException;
+import ir.hamidrezafarahani.authservice.exception.UsernameAlreadyExistsException;
 import ir.hamidrezafarahani.authservice.model.User;
 import ir.hamidrezafarahani.authservice.repository.UserRepository;
 
@@ -25,11 +27,11 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new EmailAlreadyExistsException();
         }
 
         if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new UsernameAlreadyExistsException();
         }
 
         User user = new User();
