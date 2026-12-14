@@ -2,14 +2,35 @@ package ir.hamidrezafarahani.authservice.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
+
+import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
+import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
+import ir.hamidrezafarahani.authservice.service.AuthService;
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    @GetMapping("/salam")
-    public String salam() {
-        return "Salam Maadar...";
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+
+        AuthResponse response = authService.register(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
 }
