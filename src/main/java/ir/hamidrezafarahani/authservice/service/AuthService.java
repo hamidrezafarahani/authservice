@@ -11,4 +11,6 @@ public interface AuthService {
 
     AuthLoginResult login(LoginRequest request);
 
+    AuthLoginResult refresh(String refreshToken);
+
 }

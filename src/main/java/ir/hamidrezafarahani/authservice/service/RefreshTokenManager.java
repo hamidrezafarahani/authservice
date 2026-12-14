@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ir.hamidrezafarahani.authservice.config.JwtProperties;
+import ir.hamidrezafarahani.authservice.dto.response.RefreshTokenRotationResult;
 import ir.hamidrezafarahani.authservice.exception.InvalidRefreshTokenException;
 import ir.hamidrezafarahani.authservice.exception.RefreshTokenReuseException;
 import ir.hamidrezafarahani.authservice.model.RefreshToken;
@@ -51,7 +52,7 @@ public class RefreshTokenManager {
     }
 
     @Transactional
-    public String rotate(String rawToken) {
+    public RefreshTokenRotationResult rotate(String rawToken) {
 
         String hash = tokenService.hashToken(rawToken);
 
@@ -93,7 +94,9 @@ public class RefreshTokenManager {
         current.setRevokedAt(now);
         current.setReplacedByTokenHash(newHash);
 
-        return newRawToken;
+        return new RefreshTokenRotationResult(
+                current.getUser(),
+                newRawToken);
     }
 
     private void revokeFamily(UUID familyId, Instant now) {

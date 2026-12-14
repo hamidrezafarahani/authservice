@@ -9,6 +9,7 @@ import ir.hamidrezafarahani.authservice.dto.request.RegisterRequest;
 import ir.hamidrezafarahani.authservice.dto.response.AuthLoginResult;
 import ir.hamidrezafarahani.authservice.dto.response.AuthResponse;
 import ir.hamidrezafarahani.authservice.dto.response.LoginResponse;
+import ir.hamidrezafarahani.authservice.dto.response.RefreshTokenRotationResult;
 import ir.hamidrezafarahani.authservice.exception.EmailAlreadyExistsException;
 import ir.hamidrezafarahani.authservice.exception.InvalidCredentialsException;
 import ir.hamidrezafarahani.authservice.exception.UsernameAlreadyExistsException;
@@ -96,6 +97,30 @@ public class AuthServiceImpl implements AuthService {
                 "Login successful");
 
         return new AuthLoginResult(response, refreshToken);
+    }
+
+    @Override
+    public AuthLoginResult refresh(String refreshToken) {
+
+        RefreshTokenRotationResult rotationResult = refreshTokenManager.rotate(refreshToken);
+
+        User user = rotationResult.user();
+
+        String accessToken = jwtService.generateAccessToken(user);
+
+        LoginResponse response = new LoginResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                accessToken,
+                "Bearer",
+                jwtService.getAccessTokenExpiration(),
+                "Token refreshed successfully");
+
+        return new AuthLoginResult(
+                response,
+                rotationResult.refreshToken());
+
     }
 
 }
