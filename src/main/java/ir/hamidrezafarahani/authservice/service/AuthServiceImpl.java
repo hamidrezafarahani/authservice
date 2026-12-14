@@ -13,16 +13,23 @@ import ir.hamidrezafarahani.authservice.exception.InvalidCredentialsException;
 import ir.hamidrezafarahani.authservice.exception.UsernameAlreadyExistsException;
 import ir.hamidrezafarahani.authservice.model.User;
 import ir.hamidrezafarahani.authservice.repository.UserRepository;
+import ir.hamidrezafarahani.authservice.security.JwtService;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthServiceImpl(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -71,10 +78,16 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidCredentialsException();
         }
 
+        String accessToken = jwtService.generateAccessToken(user);
+        long expiresIn = jwtService.getAccessTokenExpiration();
+
         return new LoginResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
+                accessToken,
+                "Bearer",
+                expiresIn,
                 "Login successful");
     }
 
